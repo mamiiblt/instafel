@@ -9,12 +9,9 @@
 package instafel.patcher.core.patches.general
 
 import instafel.patcher.core.utils.Log
-import instafel.patcher.core.utils.SearchUtils
-import instafel.patcher.core.utils.modals.FileSearchResult
 import instafel.patcher.core.utils.patch.InstafelPatch
 import instafel.patcher.core.utils.patch.InstafelTask
 import instafel.patcher.core.utils.patch.PInfos
-import kotlinx.coroutines.runBlocking
 import org.apache.commons.io.FileUtils
 import java.io.File
 
@@ -26,150 +23,48 @@ import java.io.File
 )
 class AddAppTrigger : InstafelPatch() {
 
-    lateinit var activityFile: File
-    lateinit var targetFile: File
+    lateinit var baseActivityFile: File
 
     override fun initializeTasks() = mutableListOf(
 
-        @PInfos.TaskInfo("Find getRootActivity interface")
+        @PInfos.TaskInfo("Find main activity")
         object : InstafelTask() {
             override fun execute() {
-                when (val result = runBlocking {
-                    SearchUtils.getFileContainsAllCords(
-                        smaliUtils,
-                        listOf(
-                            listOf(".method public getRootActivity()Landroid/app/Activity;")
-                        )
-                    )
-                }) {
-                    is FileSearchResult.Success -> {
-                        Log.info("Interface class: ${result.file.name}")
-                        success("Interface method found")
-                    }
-
-                    is FileSearchResult.NotFound -> {
-                        Log.info("Interface not found (ignored)")
-                        success("Skipping interface check")
-                    }
-                }
-            }
-        },
-
-        @PInfos.TaskInfo("Find activity")
-        object : InstafelTask() {
-            override fun execute() {
-                // IG 458.0.0.0.3 moved the ModalActivity launch out of this class into a
-                // helper, so the activity file no longer calls getRootActivity() itself.
-                // Anchor on the stable cords only; the getRootActivity() call is resolved
-                // by the next task (directly, or via the helper class).
-                when (val result = runBlocking {
-                    SearchUtils.getFileContainsAllCords(
-                        smaliUtils,
-                        listOf(
-                            listOf("LeaveCloseFriendsListMutation"),
-                            listOf("Lcom/instagram/modal/ModalActivity;"),
-                            listOf("entry_point")
-                        )
-                    )
-                }) {
-                    is FileSearchResult.Success -> {
-                        activityFile = result.file
-                        Log.info("Selected file: ${activityFile.name}")
-                        success("Activity class found successfully")
-                    }
-
-                    is FileSearchResult.NotFound -> {
-                        failure("Patch aborted because no matching file found.")
-                    }
-                }
-            }
-        },
-
-        @PInfos.TaskInfo("Find trigger target")
-        object : InstafelTask() {
-            override fun execute() {
-                val fContent = smaliUtils.getSmaliFileContent(activityFile.absolutePath)
-
-                // Old IG (<= 458.0.0.0.0): the activity itself calls getRootActivity(),
-                // inject the trigger there directly.
-                if (fContent.any { it.contains("getRootActivity()Landroid/app/Activity") }) {
-                    targetFile = activityFile
-                    Log.info("Activity calls getRootActivity() directly, using it as target")
-                    success("Trigger target is the activity itself")
-                    return
-                }
-
-                // New IG (>= 458.0.0.0.3): the launch moved to a helper class invoked
-                // from the entry_point method. Resolve that helper and inject there.
-                val helperFile = findHelperFile(fContent)
-                if (helperFile != null) {
-                    targetFile = helperFile
-                    Log.info("Selected helper file: ${targetFile.name}")
-                    success("Helper class found successfully")
+                // The trigger below is gated on this real class, so it must exist
+                // in this IG build. Fail loudly here instead of injecting a check
+                // against a class that is gone (that would fail dex verification).
+                val mainFiles = smaliUtils.getSmaliFilesByName(MAIN_ACTIVITY_PATH)
+                if (mainFiles.isEmpty()) {
+                    failure("Main activity class not found, patch aborted.")
+                } else if (mainFiles.size > 1) {
+                    failure("More than one main activity class found, patch aborted.")
                 } else {
-                    failure("Patch aborted because no helper class found.")
+                    Log.info("Main activity: ${mainFiles[0].name}")
+                    success("Main activity found")
                 }
-            }
-
-            private fun findHelperFile(fContent: List<String>): File? {
-                // Locate the method that sets up the entry_point Bundle.
-                var methodStart = -1
-                var methodEnd = -1
-                var currentMethodStart = -1
-                var entryPointInMethod = false
-                for (i in fContent.indices) {
-                    val trimmed = fContent[i].trim()
-                    if (trimmed.startsWith(".method")) {
-                        currentMethodStart = i
-                        entryPointInMethod = false
-                    } else if (trimmed.startsWith(".end method")) {
-                        if (entryPointInMethod) {
-                            methodStart = currentMethodStart
-                            methodEnd = i
-                            break
-                        }
-                        currentMethodStart = -1
-                    } else if (trimmed.contains("entry_point")) {
-                        entryPointInMethod = true
-                    }
-                }
-                if (methodStart == -1) return null
-
-                // The helper is a static call inside that method. Try each target class
-                // and keep the one whose file launches ModalActivity via getRootActivity().
-                val classRegex = Regex("""L([A-Za-z0-9/_$]+);->""")
-                for (i in methodStart..methodEnd) {
-                    val line = fContent[i]
-                    if (!line.contains("invoke-static")) continue
-                    val match = classRegex.find(line) ?: continue
-                    val simpleName = match.groupValues[1].substringAfterLast("/")
-                    val candidates = smaliUtils.getSmaliFilesByName("$simpleName.smali")
-                    for (candidate in candidates) {
-                        val content = smaliUtils.getSmaliFileContent(candidate.absolutePath)
-                        if (content.any { it.contains("getRootActivity()Landroid/app/Activity") } &&
-                            content.any { it.contains("Lcom/instagram/modal/ModalActivity;") }
-                        ) {
-                            return candidate
-                        }
-                    }
-                }
-                return null
             }
         },
 
-        @PInfos.TaskInfo("Add trigger to activity")
+        @PInfos.TaskInfo("Find base activity")
         object : InstafelTask() {
             override fun execute() {
+                val files = smaliUtils.getSmaliFilesByName(BASE_ACTIVITY_PATH)
+                if (files.isEmpty()) {
+                    failure("Base activity class not found, patch aborted.")
+                } else if (files.size > 1) {
+                    failure("More than one base activity class found, patch aborted.")
+                } else {
+                    baseActivityFile = files[0]
+                    Log.info("Selected file: ${baseActivityFile.name}")
+                    success("Base activity found")
+                }
+            }
+        },
 
-                val fContent = smaliUtils
-                    .getSmaliFileContent(targetFile.absolutePath)
-                    .toMutableList()
-
-                val newFileContent = fContent.toMutableList()
-
-                var status = false
-                var insertOffset = 0
-                var insideMethod = false
+        @PInfos.TaskInfo("Add trigger to main activity onCreate")
+        object : InstafelTask() {
+            override fun execute() {
+                val fContent = smaliUtils.getSmaliFileContent(baseActivityFile.absolutePath)
 
                 if (fContent.any { it.contains("InitializeInstafel;->triggerCheckUpdates") }) {
                     Log.info("Already patched, skipping...")
@@ -177,63 +72,101 @@ class AddAppTrigger : InstafelPatch() {
                     return
                 }
 
-                fContent.forEachIndexed { i, line ->
-
-                    val trimmed = line.trim()
-
-                    if (trimmed.startsWith(".method")) {
-                        insideMethod = true
-                        return@forEachIndexed
-                    }
-
-                    if (insideMethod && trimmed.startsWith(".end method")) {
-                        insideMethod = false
-                        return@forEachIndexed
-                    }
-
-                    if (insideMethod && trimmed.contains("getRootActivity()Landroid/app/Activity")) {
-
-                        for (k in 1..5) {
-                            val idx = i + k
-                            if (idx >= fContent.size) break
-
-                            val checkLine = fContent[idx].trim()
-
-                            if (checkLine.startsWith("move-result-object")) {
-
-                                val register = checkLine.split(" ").last()
-
-                                Log.info("Injection point at line ${idx + 1} using $register")
-
-                                val callerLines = arrayOf(
-                                    "    invoke-static {$register}, Linstafel/app/utils/InitializeInstafel;->triggerCheckUpdates(Landroid/app/Activity;)V",
-                                    "",
-                                    "    invoke-static {$register}, Linstafel/app/utils/InitializeInstafel;->triggerUploadMapping(Landroid/app/Activity;)V",
-                                    "",
-                                )
-
-                                var insertIndex = idx + 1 + insertOffset
-
-                                callerLines.forEach {
-                                    newFileContent.add(insertIndex, it)
-                                    insertIndex++
-                                }
-
-                                insertOffset += callerLines.size
-                                status = true
-                                break
-                            }
-                        }
+                // Locate onCreate(Landroid/os/Bundle;)V in the base activity. The main
+                // activity does not override onCreate itself, it inherits this one,
+                // so this is the hook that runs on every cold start.
+                val methodStart = fContent.indexOfFirst {
+                    it.trim().startsWith(".method") && it.contains(ON_CREATE_SIG)
+                }
+                if (methodStart == -1) {
+                    failure("onCreate method not found in base activity.")
+                    return
+                }
+                var methodEnd = -1
+                for (i in methodStart + 1 until fContent.size) {
+                    if (fContent[i].trim() == ".end method") {
+                        methodEnd = i
+                        break
                     }
                 }
-
-                if (status) {
-                    FileUtils.writeLines(targetFile, newFileContent)
-                    success("Trigger injected successfully")
-                } else {
-                    failure("Patcher can't find correct lines...")
+                if (methodEnd == -1) {
+                    failure("onCreate method has no end in base activity.")
+                    return
                 }
+
+                // No exception handlers in this method: the injected branch must
+                // not land inside a try range.
+                if ((methodStart..methodEnd).any { fContent[it].trim().startsWith(".catch") }) {
+                    failure("onCreate has exception handlers, patch aborted.")
+                    return
+                }
+
+                // Exactly one super onCreate call; the trigger goes right after it,
+                // once the whole superclass chain has run.
+                val superCall = (methodStart..methodEnd).filter {
+                    fContent[it].contains("invoke-super") &&
+                        fContent[it].contains("->onCreate(Landroid/os/Bundle;)V")
+                }
+                if (superCall.size != 1) {
+                    failure("Expected exactly one super onCreate call, found ${superCall.size}.")
+                    return
+                }
+                val insertAfter = superCall[0]
+
+                // Bump the register count by one and use the freed register for the
+                // gate, so no live value is ever clobbered. Accepts both the
+                // .registers form (local baksmali) and the .locals form (apktool CI).
+                val regLine = (methodStart..insertAfter).firstOrNull {
+                    val t = fContent[it].trim()
+                    t.startsWith(".registers ") || t.startsWith(".locals ")
+                }
+                if (regLine == null) {
+                    failure("No register directive found in onCreate.")
+                    return
+                }
+                val regParts = fContent[regLine].trim().split(Regex("\\s+"))
+                val regCount = regParts.getOrNull(1)?.toIntOrNull()
+                if (regCount == null) {
+                    failure("Cannot parse register count in onCreate.")
+                    return
+                }
+                val isRegistersForm = fContent[regLine].trim().startsWith(".registers")
+                // onCreate(Landroid/os/Bundle;)V has 2 parameter registers (this + Bundle).
+                val freeRegister = if (isRegistersForm) regCount - PARAM_COUNT else regCount
+                val newRegLine = fContent[regLine].replaceFirst(regCount.toString(), (regCount + 1).toString())
+
+                if ((methodStart..methodEnd).any { fContent[it].trim() == SKIP_LABEL }) {
+                    failure("Trigger label already present in onCreate.")
+                    return
+                }
+
+                val newFileContent = fContent.toMutableList()
+                newFileContent[regLine] = newRegLine
+                val triggerLines = listOf(
+                    "",
+                    "    instance-of v$freeRegister, p0, $MAIN_ACTIVITY_TYPE",
+                    "    if-eqz v$freeRegister, $SKIP_LABEL",
+                    "    invoke-static {p0}, Linstafel/app/utils/InitializeInstafel;->triggerCheckUpdates(Landroid/app/Activity;)V",
+                    "",
+                    "    invoke-static {p0}, Linstafel/app/utils/InitializeInstafel;->triggerUploadMapping(Landroid/app/Activity;)V",
+                    "",
+                    "    $SKIP_LABEL"
+                )
+                var at = insertAfter + 1
+                triggerLines.forEach { newFileContent.add(at++, it) }
+
+                FileUtils.writeLines(baseActivityFile, newFileContent)
+                success("Trigger injected successfully")
             }
         }
     )
+
+    companion object {
+        private const val MAIN_ACTIVITY_PATH = "/com/instagram/mainactivity/InstagramMainActivity.smali"
+        private const val MAIN_ACTIVITY_TYPE = "Lcom/instagram/mainactivity/InstagramMainActivity;"
+        private const val BASE_ACTIVITY_PATH = "/com/instagram/base/activity/BaseFragmentActivity.smali"
+        private const val ON_CREATE_SIG = "onCreate(Landroid/os/Bundle;)V"
+        private const val SKIP_LABEL = ":ifl_trigger_skip"
+        private const val PARAM_COUNT = 2
+    }
 }
