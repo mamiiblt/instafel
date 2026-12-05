@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Oké</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Üdvözölünk</string>
-    <string name="ifl_d4_02">Üdvözölünk az Instafel, ezt a modot azért fejlesztették, hogy mindenki számára a legújabb funkciókat az Instagram alfa buildeken\\n\\nA menü érhető el a hamburger gomb megnyomásával és lenyomva tartásával a profil fülön.</string>
+    <string name="ifl_d4_02">Az Instafel egy olyan javításkészlet, amely több funkciót ad a legújabb Instagram alfa buildekhez.\\n\\nA menü a kezdőlap fül hosszan tartó megnyomásával érhető el.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>

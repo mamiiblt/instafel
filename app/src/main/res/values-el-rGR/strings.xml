@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Εντάξει</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Καλωσήρθατε</string>
-    <string name="ifl_d4_02">Καλωσήρθατε στο Instafel, μια τροποποιημένη εκδοχή του Instagram με στόχο την άμεση πρόσβαση στις πειραματικές εκδόσεις της εφαρμογής.\\n\\nΠατήστε τον εικόνα του προφίλ σας στο κάτω μέρος και μετά πιέστε παρατεταμένα τις τρεις γραμμές πάνω δεξιά για να μεταφερθείτε στις ρυθμίσεις του Instafel.</string>
+    <string name="ifl_d4_02">Το Instafel είναι ένα σύνολο διορθώσεων που προσθέτει περισσότερες δυνατότητες στις τελευταίες εκδόσεις alpha του Instagram.\\n\\nΤο μενού είναι προσβάσιμο πατώντας παρατεταμένα την καρτέλα αρχικής σελίδας.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>
