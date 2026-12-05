@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">D\'accord</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Accueillir</string>
-    <string name="ifl_d4_02">Bienvenue sur Instafel, ce mod a été développé pour fournir à tout le monde les dernières fonctionnalités des versions alpha d\'Instagram\\n\\nLe menu est accessible en appuyant longuement sur l\'onglet d\'accueil.</string>
+    <string name="ifl_d4_02">Instafel est un ensemble de correctifs qui ajoute plus de fonctionnalités aux dernières versions alpha d\'Instagram.\\n\\nLe menu est accessible en appuyant longuement sur l\'onglet d\'accueil.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>

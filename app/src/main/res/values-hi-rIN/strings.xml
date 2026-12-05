@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">ठीक है</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">आपका स्वागत है</string>
-    <string name="ifl_d4_02">Instafel में आपका स्वागत है, इस मोड़ को इंस्टाग्राम अल्फा बिल्ड पर सभी को नवीनतम सुविधाएं प्रदान करने के लिए बनाया गया है। होम टैब को दबाकर रखने से मेनू तक पहुंचा जा सकता है।</string>
+    <string name="ifl_d4_02">Instafel पैच का एक सेट है जो नवीनतम इंस्टाग्राम अल्फा बिल्ड में और अधिक सुविधाएँ जोड़ता है। होम टैब को दबाकर रखने से मेनू तक पहुंचा जा सकता है।</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>
