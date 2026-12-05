@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Okey</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Bienvenidos</string>
-    <string name="ifl_d4_02">Bienvenido a Instafel, este mod ha sido desarrollado para proporcionar a todos las últimas características en las builds aplha de Instagram\\n\\nnEl menú se puede acceder tocando y manteniendo pulsado el botón de hamburguesa en la pestaña de perfil.</string>
+    <string name="ifl_d4_02">Bienvenido a Instafel, este mod ha sido desarrollado para proporcionar a todos las últimas características en las builds aplha de Instagram\\n\\nSe puede acceder al menú manteniendo pulsada la pestaña de inicio.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>
