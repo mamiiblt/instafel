@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Ok</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Seja bem-vindo(a)</string>
-    <string name="ifl_d4_02">Bem-vindo ao Instafel, este mod foi desenvolvido para fornecer a todos os recursos mais recentes nas versões alfa do Instagram\\n\\nO menu pode ser acessado pressionando e segurando a aba inicial.</string>
+    <string name="ifl_d4_02">O Instafel é um conjunto de patches que adiciona mais recursos às versões alfa mais recentes do Instagram.\\n\\nO menu pode ser acessado pressionando e segurando a aba inicial.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Menu rápido instafel</string>
     <string name="ifl_d5_02">IFL Versão v%1$s (Base: v%2$s)</string>
