@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">確定</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">歡迎</string>
-    <string name="ifl_d4_02">歡迎來到 Instafel，此模組開發旨在提供所有人 Instagram Alpha 建構的最新的功能\\n\\n選單可以透過長按個人檔案頁面的漢堡選單開啟。</string>
+    <string name="ifl_d4_02">歡迎來到 Instafel，此模組開發旨在提供所有人 Instagram Alpha 建構的最新的功能\\n\\n選單可以透過長按主頁分頁開啟。</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>

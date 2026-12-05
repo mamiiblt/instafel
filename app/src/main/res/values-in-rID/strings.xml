@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Oke</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Selamat datang</string>
-    <string name="ifl_d4_02">Selamat datang di Instafel, mod ini dikembangkan untuk memberikan fitur terbaru pada versi alpha Instagram\\n\\nMenu dapat diakses dengan menekan dan menahan tombol hamburger di tab profil.</string>
+    <string name="ifl_d4_02">Selamat datang di Instafel, mod ini dikembangkan untuk memberikan fitur terbaru pada versi alpha Instagram\\n\\nMenu dapat diakses dengan menekan dan menahan tab beranda.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>

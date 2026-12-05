@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">Tamam</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Merhaba</string>
-    <string name="ifl_d4_02">Instafel\'e hoşgeldin. Bu mod herkese Instagram Alpha yeniliklerini sunmak için geliştirilmiştir.\\n\\nMenüye profil sekmesindeki hamburger düğmesine basılı tutarak ulaşabilirsin.</string>
+    <string name="ifl_d4_02">Instafel\'e hoşgeldin. Bu mod herkese Instagram Alpha yeniliklerini sunmak için geliştirilmiştir.\\n\\nMenüye, ana sekme düğmesine basılı tutarak ulaşabilirsin.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Hızlı Menüsü</string>
     <string name="ifl_d5_02">IFL Sürümü v%1$s (Taban: v%2$s)</string>
