@@ -237,7 +237,7 @@
     <string name="ifl_d3_02">OK</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">Willkommen</string>
-    <string name="ifl_d4_02">Instafel ist eine Reihe von Patches, die den neuesten Instagram-Alpha-Versionen mehr Funktionen hinzufügt.\\n\\nDas Menü kann durch langes Drücken des Home-Tabs geöffnet werden.</string>
+    <string name="ifl_d4_02">Willkommen bei Instafel! Dieses Mod wurde entwickelt, um allen die neuesten Funktionen der Instagram-Alpha-Versionen bereitzustellen.\\n\\nDas Menü kann durch langes Drücken der Hamburger-Schaltfläche im Profil-Tab geöffnet werden.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>

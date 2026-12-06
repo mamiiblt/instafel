@@ -237,9 +237,9 @@
     <string name="ifl_d3_02">حسنًا</string>
     <!-- WELCOME_DIALOG -->
     <string name="ifl_d4_01">أهلًا وسهلًا</string>
-    <string name="ifl_d4_02">إنستافل هي مجموعة من التصحيحات التي تضيف المزيد من الميزات إلى أحدث نسخ انستغرام ألفا.
+    <string name="ifl_d4_02">مرحبًا بك في إنستافل، تم تطوير هذا التعديل ليقدم للجميع أحدث الميزات في نسخ انستغرام ألفا
 
-يمكنك الوصول إلى القائمة بالضغط المستمر على تبويب الرئيسية.</string>
+يمكنك الوصول إلى القائمة بالضغط المستمر على زر القائمة في تبويب الملف الشخصي.</string>
     <!-- HOME SHEETS -->
     <string name="ifl_d5_01">Instafel Quick-menu</string>
     <string name="ifl_d5_02">IFL Version v%1$s (Base: v%2$s)</string>
