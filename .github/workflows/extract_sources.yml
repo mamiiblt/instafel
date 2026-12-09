@@ -1,0 +1,75 @@
+name: Extract Instagram sources
+
+# Decompiles an Instagram APK with the Instafel patcher (init step only, no patches,
+# no uploads, no secrets) and publishes the project folder as an artifact, so patches
+# can be written against the real smali.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Direct download URL of the base APK (or of a single full APK)"
+        required: true
+      rconf_url:
+        description: "Direct URL of the resource config split APK (optional)"
+        required: false
+      arch_url:
+        description: "Direct URL of the architecture split APK (optional)"
+        required: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Download APK(s) and merge if split
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          RCONF_URL: ${{ inputs.rconf_url }}
+          ARCH_URL: ${{ inputs.arch_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          wget -q -O apks/base.apk "$BASE_URL"
+          if [ -n "${RCONF_URL}" ] && [ -n "${ARCH_URL}" ]; then
+            wget -q -O apks/rconf.apk "$RCONF_URL"
+            wget -q -O apks/arch.apk "$ARCH_URL"
+            wget -q "https://github.com/REAndroid/APKEditor/releases/download/V1.4.5/APKEditor-1.4.5.jar"
+            java -jar APKEditor-1.4.5.jar m -i apks -o instagram.apk
+          else
+            cp apks/base.apk instagram.apk
+          fi
+          ls -la instagram.apk
+
+      - name: Download Instafel patcher
+        run: |
+          chmod +x download_patcher.sh
+          ./download_patcher.sh
+
+      - name: Initialize project (decompile)
+        run: |
+          cat > config.json <<'JSON'
+          { "manifestVersion": 1, "productionMode": false }
+          JSON
+          java -jar ifl-patcher.jar init instagram.apk
+          cp config.json instagram/config.json || true
+
+      - name: Pack smali and manifest
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tar -czf out/instagram-sources.tar.gz -C instagram \
+            --exclude='*.png' --exclude='*.webp' --exclude='*.jpg' --exclude='*.so' .
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instagram-sources
+          path: out/instagram-sources.tar.gz
+          retention-days: 7
