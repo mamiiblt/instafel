@@ -35,15 +35,23 @@ jobs:
           ARCH_URL: ${{ inputs.arch_url }}
         run: |
           set -euo pipefail
-          mkdir -p apks
-          wget -q -O apks/base.apk "$BASE_URL"
-          if [ -n "${RCONF_URL}" ] && [ -n "${ARCH_URL}" ]; then
+          mkdir -p apks dl
+          wget -q -O dl/base.bin "$BASE_URL"
+          ls -la dl/base.bin
+          wget -q "https://github.com/REAndroid/APKEditor/releases/download/V1.4.5/APKEditor-1.4.5.jar"
+          if unzip -l dl/base.bin | grep -q 'split_config\|base.apk'; then
+            echo "Bundle detected (.apkm/.xapk/.apks): extracting splits"
+            unzip -o -q dl/base.bin -d dl/bundle
+            find dl/bundle -name '*.apk' -exec cp {} apks/ \;
+            ls -la apks
+            java -jar APKEditor-1.4.5.jar m -i apks -o instagram.apk
+          elif [ -n "${RCONF_URL}" ] && [ -n "${ARCH_URL}" ]; then
+            cp dl/base.bin apks/base.apk
             wget -q -O apks/rconf.apk "$RCONF_URL"
             wget -q -O apks/arch.apk "$ARCH_URL"
-            wget -q "https://github.com/REAndroid/APKEditor/releases/download/V1.4.5/APKEditor-1.4.5.jar"
             java -jar APKEditor-1.4.5.jar m -i apks -o instagram.apk
           else
-            cp apks/base.apk instagram.apk
+            cp dl/base.bin instagram.apk
           fi
           ls -la instagram.apk
 
